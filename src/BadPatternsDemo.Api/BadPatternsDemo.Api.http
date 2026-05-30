@@ -1,6 +1,23 @@
 @BadPatternsDemo.Api_HostAddress = http://localhost:5130
 
-GET {{BadPatternsDemo.Api_HostAddress}}/weatherforecast/
+DELETE {{BadPatternsDemo.Api_HostAddress}}/diagnostics/operation-costs
+
+###
+
+POST {{BadPatternsDemo.Api_HostAddress}}/events
+Content-Type: application/json
+
+{
+  "customerId": "ACME",
+  "eventType": "Conference",
+  "eventDate": "2026-06-12",
+  "expectedAttendees": 140,
+  "requestedBy": "demo.user"
+}
+
+###
+
+GET {{BadPatternsDemo.Api_HostAddress}}/diagnostics/operation-costs
 Accept: application/json
 
 ###

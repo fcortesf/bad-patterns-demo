@@ -1,12 +1,19 @@
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<OperationDiagnostics>();
+builder.Services.AddSingleton<CustomerRepository>();
+builder.Services.AddSingleton<PricingRepository>();
+builder.Services.AddSingleton<EventRulesRepository>();
+builder.Services.AddSingleton<EventRepository>();
+builder.Services.AddSingleton<LegacyEventStoredProcedures>();
+builder.Services.AddSingleton<ExternalCalendarClient>();
+builder.Services.AddSingleton<NotificationService>();
+builder.Services.AddSingleton<EventDataCalculatorService>();
+builder.Services.AddSingleton<EventApplicationService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -14,28 +21,37 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
+app.MapPost("/events", async (
+    CreateEventRequest request,
+    EventApplicationService service,
+    CancellationToken cancellationToken) =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+    var response = await service.CreateEventAsync(request, cancellationToken);
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
+    return Results.Created($"/events/{response.EventId}", response);
 })
-.WithName("GetWeatherForecast");
+.WithName("CreateEvent");
+
+app.MapGet("/events/{eventId:guid}", async (
+    Guid eventId,
+    EventRepository repository,
+    CancellationToken cancellationToken) =>
+{
+    var createdEvent = await repository.GetByIdAsync(eventId, cancellationToken);
+
+    return createdEvent is null ? Results.NotFound() : Results.Ok(createdEvent);
+})
+.WithName("GetEvent");
+
+app.MapGet("/diagnostics/operation-costs", (OperationDiagnostics diagnostics) =>
+    Results.Ok(diagnostics.Snapshot()))
+    .WithName("GetOperationCosts");
+
+app.MapDelete("/diagnostics/operation-costs", (OperationDiagnostics diagnostics) =>
+{
+    diagnostics.Reset();
+    return Results.NoContent();
+})
+.WithName("ResetOperationCosts");
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}

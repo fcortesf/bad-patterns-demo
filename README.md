@@ -16,8 +16,24 @@ dotnet build
 dotnet run --project src/BadPatternsDemo.Api
 ```
 
-El endpoint inicial generado por el template esta disponible en:
+## Demo inicial
+
+El primer endpoint parece un caso de uso normal de Minimal APIs:
 
 ```http
-GET /weatherforecast
+POST /events
+```
+
+Por debajo llama a un servicio de aplicacion que usa un calculador de datos del evento. Ese calculador es el smell intencionado: concentra queries, una llamada externa y un procedimiento almacenado legacy simulado que esconde mas lecturas internas.
+
+Puedes ver el coste acumulado con:
+
+```http
+GET /diagnostics/operation-costs
+```
+
+Y resetearlo con:
+
+```http
+DELETE /diagnostics/operation-costs
 ```
