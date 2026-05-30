@@ -17,6 +17,37 @@ Content-Type: application/json
 
 ###
 
+POST {{BadPatternsDemo.Api_HostAddress}}/events/bulk
+Content-Type: application/json
+
+{
+  "events": [
+    {
+      "customerId": "ACME",
+      "eventType": "Conference",
+      "eventDate": "2026-06-12",
+      "expectedAttendees": 140,
+      "requestedBy": "demo.user"
+    },
+    {
+      "customerId": "GLOBEX",
+      "eventType": "Workshop",
+      "eventDate": "2026-06-13",
+      "expectedAttendees": 25,
+      "requestedBy": "demo.user"
+    },
+    {
+      "customerId": "",
+      "eventType": "Webinar",
+      "eventDate": "2026-06-14",
+      "expectedAttendees": 50,
+      "requestedBy": "demo.user"
+    }
+  ]
+}
+
+###
+
 GET {{BadPatternsDemo.Api_HostAddress}}/diagnostics/operation-costs
 Accept: application/json
 

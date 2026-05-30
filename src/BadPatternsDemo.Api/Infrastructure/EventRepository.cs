@@ -12,6 +12,17 @@ public sealed class EventRepository(OperationDiagnostics diagnostics)
         return Task.CompletedTask;
     }
 
+    public Task SaveManyAsync(IEnumerable<CreatedEvent> createdEvents, CancellationToken cancellationToken)
+    {
+        foreach (var createdEvent in createdEvents)
+        {
+            diagnostics.CountEventWrite();
+            _events[createdEvent.EventId] = createdEvent;
+        }
+
+        return Task.CompletedTask;
+    }
+
     public Task<CreatedEvent?> GetByIdAsync(Guid eventId, CancellationToken cancellationToken)
     {
         diagnostics.CountEventRead();

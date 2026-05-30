@@ -32,6 +32,17 @@ app.MapPost("/events", async (
 })
 .WithName("CreateEvent");
 
+app.MapPost("/events/bulk", async (
+    CreateEventsBulkRequest request,
+    EventApplicationService service,
+    CancellationToken cancellationToken) =>
+{
+    var response = await service.CreateEventsBulkAsync(request, cancellationToken);
+
+    return Results.Ok(response);
+})
+.WithName("CreateEventsBulk");
+
 app.MapGet("/events/{eventId:guid}", async (
     Guid eventId,
     EventRepository repository,

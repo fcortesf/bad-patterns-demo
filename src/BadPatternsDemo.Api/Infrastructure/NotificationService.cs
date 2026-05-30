@@ -6,4 +6,14 @@ public sealed class NotificationService(OperationDiagnostics diagnostics)
 
         return Task.CompletedTask;
     }
+
+    public Task SendEventsCreatedAsync(IEnumerable<CreatedEvent> createdEvents, CancellationToken cancellationToken)
+    {
+        foreach (var _ in createdEvents)
+        {
+            diagnostics.CountNotificationSent();
+        }
+
+        return Task.CompletedTask;
+    }
 }
