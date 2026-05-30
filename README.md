@@ -1,14 +1,15 @@
+```markdown
 # Bad Patterns Demo
 
-Repositorio local para demos sobre como una API puede degradarse cuando se introducen malas practicas, dependencias innecesarias o decisiones de diseno contaminantes.
+Local repository for demos showing how an API can degrade when bad practices, unnecessary dependencies, or contaminating design decisions are introduced.
 
 ## Stack
 
 - .NET 10
 - ASP.NET Core Minimal APIs
-- OpenAPI en entorno de desarrollo
+- OpenAPI in the development environment
 
-## Comandos
+## Commands
 
 ```bash
 dotnet restore
@@ -16,24 +17,26 @@ dotnet build
 dotnet run --project src/BadPatternsDemo.Api
 ```
 
-## Demo inicial
+## Initial demo
 
-El primer endpoint parece un caso de uso normal de Minimal APIs:
+The first endpoint looks like a normal Minimal APIs use case:
 
 ```http
 POST /events
 ```
 
-Por debajo llama a un servicio de aplicacion que usa un calculador de datos del evento. Ese calculador es el smell intencionado: concentra queries, una llamada externa y un procedimiento almacenado legacy simulado que esconde mas lecturas internas.
+Under the hood it calls an application service that uses an event data calculator. That calculator is the intentional smell: it concentrates queries, an external call and a simulated legacy stored procedure that hides more internal reads.
 
-Puedes ver el coste acumulado con:
+You can see the accumulated cost with:
 
 ```http
 GET /diagnostics/operation-costs
 ```
 
-Y resetearlo con:
+And reset it with:
 
 ```http
 DELETE /diagnostics/operation-costs
+```
+
 ```
